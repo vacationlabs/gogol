@@ -33,8 +33,11 @@ module Network.Google.Data.JSON
 
 import           Data.Aeson
 import           Data.Aeson.Types
+import           Data.Aeson.Key (fromText, toText)
 import           Data.Data
 import           Data.HashMap.Strict (HashMap)
+import qualified Data.HashMap.Strict as HashMap
+import qualified Data.Aeson.KeyMap as KeyMap
 import           Data.Text           (Text)
 import qualified Data.Text           as Text
 import           Web.HttpApiData     (FromHttpApiData (..), ToHttpApiData (..))
@@ -63,7 +66,8 @@ instance (FromJSON a, FromHttpApiData a) => FromJSON (Textual a) where
 instance ToHttpApiData a => ToJSON (Textual a) where
     toJSON (Textual x) = String (toQueryParam x)
 
-parseJSONObject :: FromJSON a => HashMap Text Value -> Parser a
+-- | Parse JSON from an Object (for compatibility with aeson 2.0)
+parseJSONObject :: FromJSON a => Object -> Parser a
 parseJSONObject = parseJSON . Object
 
 parseJSONText :: FromHttpApiData a => String -> Value -> Parser a
